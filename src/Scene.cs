@@ -49,13 +49,14 @@ namespace Topimetro
             int tx = x + Px(16);
             p?.Text(d.Name, Face.Bold, Ink.Primary, tx, y + Px(11), textW, Px(22));
             string l1, l2 = "";
-            if (active) l1 = "Medindo: " + Stage;
+            if (active) l1 = L.T("Medindo: ", "Measuring: ") + Stage;
             else if (d.Error != null) l1 = d.Error;
-            else if (!d.Done) l1 = d.Kind + ", ainda não medida";
+            else if (!d.Done) l1 = d.Kind + L.T(", ainda não medida", ", not measured yet");
             else
             {
-                l1 = "Matriz completa: " + Runner.Tops(d.MatrixInt8) + " em INT8" + (double.IsNaN(d.MatrixFp16) ? "" : ", " + Runner.Tops(d.MatrixFp16) + " em FP16");
-                l2 = (double.IsNaN(d.PeakFp16) ? "" : "Pico FP16: " + Runner.Tops(d.PeakFp16) + ". ") + "Medição: " + d.Method;
+                l1 = L.T("Matriz completa: ", "Full matrix: ") + Runner.Tops(d.MatrixInt8) + L.T(" em INT8", " in INT8")
+                    + (double.IsNaN(d.MatrixFp16) ? "" : ", " + Runner.Tops(d.MatrixFp16) + L.T(" em FP16", " in FP16"));
+                l2 = (double.IsNaN(d.PeakFp16) ? "" : L.T("Pico FP16: ", "FP16 peak: ") + Runner.Tops(d.PeakFp16) + ". ") + L.T("Medição: ", "Measured with: ") + d.Method;
             }
             p?.Text(l1, Face.Small, d.Error != null && !active ? Ink.Error : Ink.Secondary, tx, y + Px(35), textW, Px(18));
             p?.Text(l2, Face.Small, Ink.Secondary, tx, y + Px(54), textW, Px(18));
@@ -63,15 +64,15 @@ namespace Topimetro
             double v = active ? Live : d.Done ? d.Equivalent : double.NaN;
             int nx = x + w - numW - Px(16);
             p?.Text(Runner.Tops(v), Face.Big, active || double.IsNaN(v) ? Ink.Secondary : Ink.Primary, nx, y + Px(9), numW, Px(42), right: true);
-            p?.Text(active ? "TOPS agora" : "TOPS equivalentes", Face.Small, Ink.Secondary, nx, y + Px(54), numW, Px(18), right: true);
+            p?.Text(active ? L.T("TOPS agora", "TOPS now") : L.T("TOPS equivalentes", "equivalent TOPS"), Face.Small, Ink.Secondary, nx, y + Px(54), numW, Px(18), right: true);
             return y + h;
         }
 
         private int Chart(IPainter p, int x, int y, int w)
         {
-            p?.Text("Comparação com NPUs", Face.Title, Ink.Primary, x, y, w, Px(24));
+            p?.Text(L.T("Comparação com NPUs", "Comparison with NPUs"), Face.Title, Ink.Primary, x, y, w, Px(24));
             y += Px(26);
-            p?.Text("TOPS em INT8. Azul: medido neste computador. Cinza: anunciado pelo fabricante.", Face.Small, Ink.Secondary, x, y, w, Px(18));
+            p?.Text(L.T("TOPS em INT8. Azul: medido neste computador. Cinza: anunciado pelo fabricante.", "INT8 TOPS. Blue: measured on this computer. Gray: advertised by the vendor."), Face.Small, Ink.Secondary, x, y, w, Px(18));
             y += Px(28);
 
             var rows = NpuReference.All.Select(r => (r.Name, r.Tops, Mine: false))
@@ -91,7 +92,8 @@ namespace Topimetro
             p?.VerticalLine(bx, y - rows.Count * rowH, y);
 
             y += Px(10);
-            p?.Text("O TOPS equivalente é o pico aritmético, o mesmo critério dos fabricantes de NPU. Ele não considera consumo: uma NPU entrega o valor dela com poucos watts.",
+            p?.Text(L.T("O TOPS equivalente é o pico aritmético, o mesmo critério dos fabricantes de NPU. Ele não considera consumo: uma NPU entrega o valor dela com poucos watts.",
+                    "Equivalent TOPS is the arithmetic peak, the same criterion NPU vendors use. It does not consider power: an NPU delivers its number on a few watts."),
                 Face.Small, Ink.Secondary, x, y, w, Px(38), wrap: true);
             return y + Px(38);
         }

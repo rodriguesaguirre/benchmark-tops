@@ -49,7 +49,7 @@ namespace Topimetro
         private static List<GpuInfo> ListGpus()
         {
             try { return VulkanBench.Enumerate(SoftwareGpus); }
-            catch (DllNotFoundException) { throw new NotSupportedException("o Vulkan não está instalado (libvulkan.so.1)."); }
+            catch (DllNotFoundException) { throw new NotSupportedException(L.T("o Vulkan não está instalado (libvulkan.so.1).", "Vulkan is not installed (libvulkan.so.1).")); }
         }
 #endif
 
@@ -70,13 +70,13 @@ namespace Topimetro
         private static void RunCpu(DeviceResult d, Action<string, double> progress, CancellationToken ct)
         {
             var cpu = new CpuBench();
-            if (cpu.Isa == CpuIsa.None) throw new NotSupportedException("Este processador não tem AVX2.");
-            if (!cpu.Verify()) throw new InvalidOperationException("A conferência do cálculo falhou.");
+            if (cpu.Isa == CpuIsa.None) throw new NotSupportedException(L.T("Este processador não tem AVX2.", "This processor does not have AVX2."));
+            if (!cpu.Verify()) throw new InvalidOperationException(L.T("A conferência do cálculo falhou.", "The calculation check failed."));
             d.Method = $"{cpu.IsaName}, {Environment.ProcessorCount} threads";
-            progress("INT8, pico", double.NaN);
-            d.PeakInt8 = cpu.Run(true, 3, v => progress("INT8, pico", v), ct);
-            progress("INT8, matriz completa", double.NaN);
-            d.MatrixInt8 = cpu.Run(false, 3, v => progress("INT8, matriz completa", v), ct);
+            progress(L.T("INT8, pico", "INT8, peak"), double.NaN);
+            d.PeakInt8 = cpu.Run(true, 3, v => progress(L.T("INT8, pico", "INT8, peak"), v), ct);
+            progress(L.T("INT8, matriz completa", "INT8, full matrix"), double.NaN);
+            d.MatrixInt8 = cpu.Run(false, 3, v => progress(L.T("INT8, matriz completa", "INT8, full matrix"), v), ct);
         }
 
 #if NETFRAMEWORK
@@ -88,7 +88,7 @@ namespace Topimetro
                 foreach (var prec in new[] { Precision.Int8, Precision.Float16 })
                 {
                     string p = prec == Precision.Int8 ? "INT8" : "FP16";
-                    progress(p + ", preparando", double.NaN);
+                    progress(p + L.T(", preparando", ", preparing"), double.NaN);
 
                     // Ensaio curto no DirectML: estima a velocidade e define o tamanho da matriz,
                     // para que uma única execução nunca chegue perto do limite de 2 s do Windows.
@@ -103,19 +103,19 @@ namespace Topimetro
                     {
                         try
                         {
-                            peak = vk.Run(prec, true, n, 3, 0.7, v => progress(p + ", pico", v), ct);
-                            matrix = vk.Run(prec, false, n, 3, 0.7, v => progress(p + ", matriz completa", v), ct);
+                            peak = vk.Run(prec, true, n, 3, 0.7, v => progress(p + L.T(", pico", ", peak"), v), ct);
+                            matrix = vk.Run(prec, false, n, 3, 0.7, v => progress(p + L.T(", matriz completa", ", full matrix"), v), ct);
                         }
                         catch (VulkanException e) { last = e; }
                     }
                     if (dml > 0 && !(matrix >= dml))
-                        using (var g = new GpuBench(d.Gpu)) matrix = g.Run(prec, n, 0.6, 3, 0.7, v => progress(p + ", matriz completa", v), ct);
+                        using (var g = new GpuBench(d.Gpu)) matrix = g.Run(prec, n, 0.6, 3, 0.7, v => progress(p + L.T(", matriz completa", ", full matrix"), v), ct);
 
                     if (prec == Precision.Int8) { d.PeakInt8 = peak; d.MatrixInt8 = matrix; }
                     else { d.PeakFp16 = peak; d.MatrixFp16 = matrix; }
                 }
-                if (double.IsNaN(d.Equivalent)) throw last ?? new InvalidOperationException("A GPU não executa INT8.");
-                d.Method = d.EquivalentIsPeak ? "unidades matriciais via Vulkan" : "DirectML";
+                if (double.IsNaN(d.Equivalent)) throw last ?? new InvalidOperationException(L.T("A GPU não executa INT8.", "The GPU does not run INT8."));
+                d.Method = d.EquivalentIsPeak ? L.T("unidades matriciais via Vulkan", "matrix units via Vulkan") : "DirectML";
             }
         }
 
@@ -124,24 +124,24 @@ namespace Topimetro
         {
             using (var vk = VulkanBench.TryOpen(d.Gpu, true))
             {
-                if (vk == null) throw new NotSupportedException("O driver não oferece INT8 no Vulkan 1.3.");
+                if (vk == null) throw new NotSupportedException(L.T("O driver não oferece INT8 no Vulkan 1.3.", "The driver does not offer INT8 in Vulkan 1.3."));
                 bool dot = false;
                 foreach (var prec in new[] { Precision.Int8, Precision.Float16 })
                 {
                     if (!vk.Supports(prec)) continue;
                     string p = prec == Precision.Int8 ? "INT8" : "FP16";
-                    progress(p + ", preparando", double.NaN);
+                    progress(p + L.T(", preparando", ", preparing"), double.NaN);
                     // Ensaio curto: define o tamanho da matriz para que nenhuma execução demore demais.
                     double trial = vk.Run(prec, false, 1024, 1, 0.1, null, ct);
                     int n = trial < 0.5 ? 1024 : trial < 4 ? 2048 : 4096;
-                    double peak = vk.Run(prec, true, n, 3, 0.7, v => progress(p + ", pico", v), ct);
+                    double peak = vk.Run(prec, true, n, 3, 0.7, v => progress(p + L.T(", pico", ", peak"), v), ct);
                     if (prec == Precision.Int8) dot = vk.UsedDot;
-                    double matrix = vk.Run(prec, false, n, 3, 0.7, v => progress(p + ", matriz completa", v), ct);
+                    double matrix = vk.Run(prec, false, n, 3, 0.7, v => progress(p + L.T(", matriz completa", ", full matrix"), v), ct);
                     if (prec == Precision.Int8) { d.PeakInt8 = peak; d.MatrixInt8 = matrix; }
                     else { d.PeakFp16 = peak; d.MatrixFp16 = matrix; }
                 }
-                if (double.IsNaN(d.Equivalent)) throw new InvalidOperationException("A GPU não executa INT8.");
-                d.Method = dot ? "produto escalar via Vulkan" : "unidades matriciais via Vulkan";
+                if (double.IsNaN(d.Equivalent)) throw new InvalidOperationException(L.T("A GPU não executa INT8.", "The GPU does not run INT8."));
+                d.Method = dot ? L.T("produto escalar via Vulkan", "dot product via Vulkan") : L.T("unidades matriciais via Vulkan", "matrix units via Vulkan");
             }
         }
 #endif
@@ -149,21 +149,24 @@ namespace Topimetro
         public static string Report(IEnumerable<DeviceResult> devices)
         {
             var s = new StringBuilder();
-            s.AppendLine($"Topímetro {typeof(Runner).Assembly.GetName().Version.ToString(3)} - {DateTime.Now:dd/MM/yyyy HH:mm}");
+            s.AppendLine($"Topímetro {typeof(Runner).Assembly.GetName().Version.ToString(3)} - {DateTime.Now.ToString(L.T("dd/MM/yyyy HH:mm", "yyyy-MM-dd HH:mm"), CultureInfo.InvariantCulture)}");
             foreach (var d in devices)
             {
                 s.AppendLine().AppendLine($"{d.Kind}: {d.Name}");
-                if (d.Error != null) { s.AppendLine("  Erro: " + d.Error); continue; }
-                if (!d.Done) { s.AppendLine("  Não medido"); continue; }
-                s.AppendLine($"  TOPS equivalente: {Tops(d.Equivalent)} ({(d.EquivalentIsPeak ? "pico INT8" : "matriz INT8, pico não disponível")}; {d.Method})");
-                s.AppendLine($"  INT8: pico {Tops(d.PeakInt8)}, matriz completa {Tops(d.MatrixInt8)}");
-                if (d.Gpu != null) s.AppendLine($"  FP16: pico {Tops(d.PeakFp16)}, matriz completa {Tops(d.MatrixFp16)}");
+                if (d.Error != null) { s.AppendLine(L.T("  Erro: ", "  Error: ") + d.Error); continue; }
+                if (!d.Done) { s.AppendLine(L.T("  Não medido", "  Not measured")); continue; }
+                s.AppendLine(L.T("  TOPS equivalente: ", "  Equivalent TOPS: ") + $"{Tops(d.Equivalent)} ({(d.EquivalentIsPeak ? L.T("pico INT8", "INT8 peak") : L.T("matriz INT8, pico não disponível", "INT8 matrix, peak not available"))}; {d.Method})");
+                s.AppendLine("  INT8: " + PeakAndMatrix(d.PeakInt8, d.MatrixInt8));
+                if (d.Gpu != null) s.AppendLine("  FP16: " + PeakAndMatrix(d.PeakFp16, d.MatrixFp16));
             }
             return s.ToString();
         }
 
+        private static string PeakAndMatrix(double peak, double matrix) =>
+            L.T("pico ", "peak ") + Tops(peak) + L.T(", matriz completa ", ", full matrix ") + Tops(matrix);
+
         public static string Tops(double v) =>
-            double.IsNaN(v) ? "—" : v.ToString(v >= 100 ? "0" : v >= 10 ? "0.0" : "0.00", CultureInfo.CurrentCulture);
+            double.IsNaN(v) ? "—" : v.ToString(v >= 100 ? "0" : v >= 10 ? "0.0" : "0.00", L.Culture);
 
         /// <summary>Sem marcas registradas nem o nome interno que o Mesa põe no fim: "Intel(R) Iris(R) Xe Graphics (ADL GT2)".</summary>
         private static string GpuName(string raw)
@@ -181,7 +184,7 @@ namespace Topimetro
             if (System.IO.File.Exists("/proc/cpuinfo"))
                 raw = System.IO.File.ReadLines("/proc/cpuinfo").FirstOrDefault(l => l.StartsWith("model name"))?.Split(new[] { ':' }, 2)[1];
 #endif
-            string name = string.Join(" ", (raw ?? "Processador").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            string name = string.Join(" ", (raw ?? L.T("Processador", "Processor")).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
             name = System.Text.RegularExpressions.Regex.Replace(name, @"\((R|TM)\)", "");
             return System.Text.RegularExpressions.Regex.Replace(name, @"\s+(\d+-Core Processor|CPU @ .*)$", "");
         }
@@ -194,7 +197,7 @@ namespace Topimetro
         {
             ("NPU Intel Core Ultra 100", 11),
             ("NPU AMD Ryzen 8040", 16),
-            ("Mínimo Copilot+ PC", 40),
+            (L.T("Mínimo Copilot+ PC", "Copilot+ PC minimum"), 40),
             ("NPU Snapdragon X Elite", 45),
             ("NPU Intel Core Ultra 200V", 48),
             ("NPU AMD Ryzen AI 300", 50),

@@ -172,11 +172,11 @@ namespace Topimetro
         private bool HasExtension(string name)
         {
             uint n = 0;
-            Check(vkEnumerateDeviceExtensionProperties(_gpu, null, &n, null), "extensões");
+            Check(vkEnumerateDeviceExtensionProperties(_gpu, null, &n, null), "vkEnumerateDeviceExtensionProperties");
             var buf = new byte[n * 260];
             fixed (byte* p = buf)
             {
-                Check(vkEnumerateDeviceExtensionProperties(_gpu, null, &n, p), "extensões");
+                Check(vkEnumerateDeviceExtensionProperties(_gpu, null, &n, p), "vkEnumerateDeviceExtensionProperties");
                 for (int i = 0; i < n; i++) if (Marshal.PtrToStringAnsi((IntPtr)(p + i * 260)) == name) return true;
             }
             return false;
@@ -189,11 +189,11 @@ namespace Topimetro
             if (fn == IntPtr.Zero) return;
             var get = (delegate* unmanaged[Stdcall]<IntPtr, uint*, CoopProps*, int>)fn;
             uint n = 0;
-            Check(get(_gpu, &n, null), "matrizes");
+            Check(get(_gpu, &n, null), "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR");
             var list = new CoopProps[n];
             for (int i = 0; i < n; i++) list[i].SType = 1000506001;
             if (n == 0) return;
-            fixed (CoopProps* p = list) Check(get(_gpu, &n, p), "matrizes");
+            fixed (CoopProps* p = list) Check(get(_gpu, &n, p), "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR");
             foreach (var c in list)
             {
                 bool f = half && c.A == 0 && c.B == 0 && c.C == 0 && c.R == 0;
@@ -262,7 +262,7 @@ namespace Topimetro
                         catch (VulkanException) { }
                     }
                 }
-                if (best == 0) throw new VulkanException("Nenhuma variante funcionou.");
+                if (best == 0) throw new VulkanException(L.T("Nenhuma variante funcionou.", "No variant worked."));
 
                 UsedDot = winner.Dot;
                 double result = MeasureConfig(winner, winner.Dot ? dotSet : set, data, 0.6, samples, seconds, onSample, ct);
@@ -357,7 +357,7 @@ namespace Topimetro
             foreach (uint f in wanted)
                 for (int i = 0; i < _memTypes && type < 0; i++)
                     if ((req.Types >> i & 1) != 0 && (_memFlags[i] & f) == f) type = i;
-            if (type < 0) throw new VulkanException("Sem memória adequada.");
+            if (type < 0) throw new VulkanException(L.T("Sem memória adequada.", "No suitable memory."));
             var ma = new MemAlloc { SType = 5, Size = req.Size, Type = (uint)type };
             Check(vkAllocateMemory(_dev, &ma, null, &mem), "vkAllocateMemory");
             ulong ownedMem = mem;
@@ -407,7 +407,7 @@ namespace Topimetro
 
         private static void Check(int r, string what)
         {
-            if (r < 0) throw new VulkanException($"{what} falhou ({r}).");
+            if (r < 0) throw new VulkanException($"{what}: {L.T("falhou", "failed")} ({r}).");
         }
 
         #region Declarações

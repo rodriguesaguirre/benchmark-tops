@@ -18,10 +18,14 @@ Cada valor é uma mediana: de três amostras de 1 s na CPU e de todos os lotes d
 - Com o driver NVIDIA 621.47, shaders repetidos sofriam pausas de 1 a 4 s no teste de matriz. Cada medição gera um shader inédito, e a mediana dos lotes absorve pausas isoladas. A causa exata não foi encontrada.
 - O tamanho da matriz (1024, 2048 ou 4096) depende de um ensaio curto, para que nenhuma execução chegue perto do limite de 2 s do Windows.
 
+## Idiomas
+
+Português quando o sistema está em português; inglês nos demais. A variável `TOPIMETRO_LANG` (`pt` ou `en`) força o idioma. Todo texto novo entra nos dois, com `L.T("português", "english")`.
+
 ## Opções de teste (Linux)
 
-- `--sem-matricial`: usa o shader de produto escalar mesmo em placas com unidades matriciais.
-- `--gpu-por-software`: inclui o Vulkan por CPU (llvmpipe) na lista.
+- `--no-matrix-units` (ou `--sem-matricial`): usa o shader de produto escalar mesmo em placas com unidades matriciais.
+- `--software-gpu` (ou `--gpu-por-software`): inclui o Vulkan por CPU (llvmpipe) na lista.
 
 ## Código
 
@@ -33,6 +37,7 @@ Cada valor é uma mediana: de três amostras de 1 s na CPU e de todos os lotes d
 | `GpuCommon.cs` | Matrizes de teste, conferência e cronometragem |
 | `Runner.cs` | Ordem das medições, relatório e tabela de NPUs |
 | `Scene.cs` | Conteúdo da janela, comum aos dois sistemas |
+| `Language.cs` | Escolha do idioma |
 | `MainForm.cs`, `LinuxWindow.cs` | Janela do Windows (WinForms) e do Linux (GTK 3) |
 
 A versão Windows roda no .NET Framework 4.8, que já vem com o sistema. A do Linux leva o .NET junto (licença MIT).

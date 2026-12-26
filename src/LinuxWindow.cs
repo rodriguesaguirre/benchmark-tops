@@ -32,8 +32,8 @@ namespace Topimetro
 
             IntPtr box = gtk_box_new(1, 0), bar = gtk_box_new(0, 10);
             gtk_container_set_border_width(bar, 14);
-            _run = gtk_button_new_with_label("Medir");
-            _copy = gtk_button_new_with_label("Copiar resultado");
+            _run = gtk_button_new_with_label(L.T("Medir", "Measure"));
+            _copy = gtk_button_new_with_label(L.T("Copiar resultado", "Copy result"));
             gtk_style_context_add_class(gtk_widget_get_style_context(_run), "suggested-action");
             gtk_widget_set_size_request(_run, 100, -1);
             gtk_widget_set_sensitive(_run, 0);
@@ -64,7 +64,7 @@ namespace Topimetro
                 Post(() =>
                 {
                     _scene.Devices = found;
-                    if (error != null) _scene.Note = "Não foi possível listar as GPUs: " + error;
+                    if (error != null) _scene.Note = L.T("Não foi possível listar as GPUs: ", "Could not list the GPUs: ") + error;
                     gtk_widget_set_sensitive(_run, 1);
                     Refit();
                     // Altura que mostra tudo sem rolagem; o gerenciador de janelas limita à tela.
@@ -109,7 +109,7 @@ namespace Topimetro
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
             var devices = _scene.Devices;
-            gtk_button_set_label(_run, "Cancelar");
+            gtk_button_set_label(_run, L.T("Cancelar", "Cancel"));
             gtk_widget_hide(_copy);
             foreach (var d in devices) { d.Done = false; d.Error = null; }
             Refit();
@@ -119,7 +119,7 @@ namespace Topimetro
                 {
                     foreach (var d in devices)
                     {
-                        Progress(d, "preparando", double.NaN);
+                        Progress(d, L.T("preparando", "preparing"), double.NaN);
                         Runner.Run(d, (stage, v) => Progress(d, stage, v), ct);
                     }
                 }
@@ -140,7 +140,7 @@ namespace Topimetro
             _cts.Dispose();
             _cts = null;
             if (_closing) { gtk_main_quit(); return; }
-            gtk_button_set_label(_run, "Medir");
+            gtk_button_set_label(_run, L.T("Medir", "Measure"));
             gtk_widget_set_sensitive(_run, 1);
             if (_scene.Devices.Any(d => d.Done)) gtk_widget_show(_copy);
         }

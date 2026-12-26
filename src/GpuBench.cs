@@ -279,7 +279,7 @@ namespace Topimetro
 
         private static void Check(int hr, string what)
         {
-            if (hr < 0) throw new InvalidOperationException($"{what} falhou (0x{hr:X8}).");
+            if (hr < 0) throw new InvalidOperationException($"{what}: {L.T("falhou", "failed")} (0x{hr:X8}).");
         }
 
         public void Dispose()

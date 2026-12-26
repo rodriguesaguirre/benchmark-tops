@@ -8,21 +8,21 @@ Topímetro measures how many TOPS your CPU and GPU deliver, using the same conve
 - CPU: AVX-512 VNNI, AVX-VNNI or AVX2, on all cores
 - GPU: Tensor Cores and other matrix units through Vulkan, with fallbacks for GPUs without them
 - Windows and Linux, nothing to install, no account, no network access
-- The interface is in Portuguese only, for now
+- Interface in English and Portuguese, following the system language
 
-![Topímetro window](imagens/janela.png)
+![Topímetro window](imagens/window-en.png)
 
 ### Download and use
 
 Get the latest version from [Releases](../../releases).
 
-- **Windows 10/11 x64:** open `Topimetro.exe` and click **Medir** (Measure).
+- **Windows 10/11 x64:** open `Topimetro.exe` and click **Measure**. To save a report without opening the window: `.\Topimetro.exe --report result.txt`
 - **Linux x64 (glibc, GTK 3, Vulkan 1.3):**
 
   ```bash
   tar xzf topimetro-linux-x64.tar.gz
   ./topimetro/topimetro                 # window
-  ./topimetro/topimetro --relatorio     # report in the terminal
+  ./topimetro/topimetro --report        # report in the terminal
   ```
 
 A run puts full load on the CPU and GPU for up to about a minute. Close games and heavy programs first and, on a laptop, plug it in.
@@ -73,6 +73,9 @@ O Topímetro mede quantos TOPS a CPU e a GPU do seu computador entregam, na mesm
 - CPU: AVX-512 VNNI, AVX-VNNI ou AVX2, em todos os núcleos
 - GPU: Tensor Cores e outras unidades matriciais pelo Vulkan, com alternativas para placas que não as têm
 - Windows e Linux, sem instalação, sem conta e sem acesso à rede
+- Interface em português e inglês, conforme o idioma do sistema
+
+![Janela do Topímetro](imagens/janela.png)
 
 ### Baixar e usar
 

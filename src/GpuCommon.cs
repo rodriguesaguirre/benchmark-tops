@@ -67,7 +67,7 @@ namespace Topimetro
                 long at = (long)r * N + c;
                 double got = Float16 ? HalfToDouble(((ushort*)res)[at]) : ((int*)res)[at];
                 if (!(Math.Abs(got - want) <= tolerance(want)))
-                    throw new InvalidOperationException($"A GPU devolveu um resultado incorreto ({got} em vez de {want}).");
+                    throw new InvalidOperationException(WrongResult(got, want));
             }
         }
 
@@ -89,10 +89,13 @@ namespace Topimetro
                         acc = saturate ? (uint)(int)Math.Max(int.MinValue, Math.Min(int.MaxValue, (long)(int)acc + sum)) : acc + (uint)sum;
                     }
                     uint got = ((uint*)res)[((long)y * (N / 4) + x) * 8 + i];
-                    if (got != acc) throw new InvalidOperationException($"A GPU devolveu um resultado incorreto ({got} em vez de {acc}).");
+                    if (got != acc) throw new InvalidOperationException(WrongResult(got, acc));
                 }
             }
         }
+
+        private static string WrongResult(double got, double want) =>
+            L.T($"A GPU devolveu um resultado incorreto ({got} em vez de {want}).", $"The GPU returned a wrong result ({got} instead of {want}).");
 
         private static double HalfToDouble(ushort h)
         {

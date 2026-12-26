@@ -9,38 +9,34 @@ namespace Topimetro
     internal static class Program
     {
         /// <summary>
-        /// Sem argumentos abre a janela; "--relatorio arquivo.txt" mede tudo e grava o resultado.
-        /// No Linux, "--relatorio" sem arquivo (ou sem ambiente gráfico) escreve no terminal.
+        /// Sem argumentos abre a janela; "--report arquivo.txt" (ou --relatorio) mede tudo e grava o resultado.
+        /// No Linux, "--report" sem arquivo (ou sem ambiente gráfico) escreve no terminal.
         /// </summary>
         [STAThread]
         private static int Main(string[] args)
         {
 #if NETFRAMEWORK
-            if (args.Length == 2 && args[0] == "--relatorio") return Report(args[1]);
+            if (args.Length == 2 && (args[0] == "--report" || args[0] == "--relatorio")) return Report(args[1]);
             System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
             System.Windows.Forms.Application.Run(new MainForm());
             return 0;
 #else
-            // O programa vai sem os dados de idioma do .NET; do português só faltaria a vírgula decimal.
-            var pt = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.InvariantCulture.Clone();
-            pt.NumberFormat.NumberDecimalSeparator = ",";
-            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = pt;
-
             var rest = new List<string>(args);
-            Runner.SoftwareGpus = rest.Remove("--gpu-por-software");
-            VulkanBench.IgnoreMatrixUnits = rest.Remove("--sem-matricial");
-            bool report = rest.Remove("--relatorio");
+            Runner.SoftwareGpus = rest.Remove("--software-gpu") | rest.Remove("--gpu-por-software");
+            VulkanBench.IgnoreMatrixUnits = rest.Remove("--no-matrix-units") | rest.Remove("--sem-matricial");
+            bool report = rest.Remove("--report") | rest.Remove("--relatorio");
             if (rest.Count > (report ? 1 : 0))
             {
-                Console.Error.WriteLine("Uso: topimetro [--relatorio [arquivo.txt]]\n" +
-                    "Testes: --sem-matricial usa o shader comum na GPU; --gpu-por-software inclui o Vulkan por CPU.");
+                Console.Error.WriteLine(L.T(
+                    "Uso: topimetro [--relatorio [arquivo.txt]]\nTestes: --sem-matricial usa o shader comum na GPU; --gpu-por-software inclui o Vulkan por CPU.",
+                    "Usage: topimetro [--report [file.txt]]\nTesting: --no-matrix-units uses the ordinary shader on the GPU; --software-gpu includes CPU-based Vulkan."));
                 return 2;
             }
             if (!report)
             {
                 if (LinuxWindow.TryRun()) return 0;
-                Console.Error.WriteLine("Sem ambiente gráfico ou GTK 3; medindo no terminal.\n");
+                Console.Error.WriteLine(L.T("Sem ambiente gráfico ou GTK 3; medindo no terminal.\n", "No graphical environment or GTK 3; measuring in the terminal.\n"));
             }
             return Report(rest.Count == 1 ? rest[0] : null);
 #endif
@@ -52,7 +48,7 @@ namespace Topimetro
             var devices = Runner.Devices(out string gpuError);
             foreach (var d in devices)
             {
-                if (path == null) Console.Error.WriteLine("Medindo " + d.Name + "...");
+                if (path == null) Console.Error.WriteLine(L.T("Medindo ", "Measuring ") + d.Name + "...");
                 Runner.Run(d, (s, v) => { }, CancellationToken.None);
             }
             string text = Runner.Report(devices) + (gpuError == null ? "" : Environment.NewLine + "GPU: " + gpuError + Environment.NewLine);

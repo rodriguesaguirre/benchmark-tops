@@ -130,7 +130,7 @@ namespace Topimetro
                 IntPtr m = mmap(IntPtr.Zero, size, 3, 0x22, -1, IntPtr.Zero);      // leitura e escrita, privada e anônima
                 if (m == new IntPtr(-1)) throw new OutOfMemoryException();
                 Marshal.Copy(code, 0, m, code.Length);
-                if (mprotect(m, size, 5) != 0) throw new InvalidOperationException("O sistema não permitiu executar o código de medição.");
+                if (mprotect(m, size, 5) != 0) throw new InvalidOperationException(L.T("O sistema não permitiu executar o código de medição.", "The system did not allow the measurement code to run."));
                 return m;
             }
             IntPtr p = VirtualAlloc(IntPtr.Zero, size, 0x3000, 0x04);

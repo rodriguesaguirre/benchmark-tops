@@ -33,14 +33,14 @@ namespace Topimetro
             StartPosition = FormStartPosition.CenterScreen;
 
             var top = new Panel { Dock = DockStyle.Top, Height = Px(56), BackColor = Canvas.Rgb(_theme.Page) };
-            _run = MakeButton("Medir", Px(16), Px(100), true);
-            _copy = MakeButton("Copiar resultado", Px(126), Px(140), false);
+            _run = MakeButton(L.T("Medir", "Measure"), Px(16), Px(100), true);
+            _copy = MakeButton(L.T("Copiar resultado", "Copy result"), Px(126), Px(140), false);
             _copy.Visible = false;
             _run.Click += OnRun;
             _copy.Click += (o, e) =>
             {
                 try { Clipboard.SetText(Runner.Report(_devices)); }
-                catch (ExternalException) { MessageBox.Show(this, "A área de transferência está em uso por outro programa. Tente de novo.", Text); }
+                catch (ExternalException) { MessageBox.Show(this, L.T("A área de transferência está em uso por outro programa. Tente de novo.", "The clipboard is in use by another program. Try again."), Text); }
             };
             top.Controls.AddRange(new Control[] { _run, _copy });
 
@@ -76,7 +76,7 @@ namespace Topimetro
             var found = await Task.Run(() => Runner.Devices(out gpuError));
             if (IsDisposed) return;
             _devices = found;
-            _canvas.Note = gpuError == null ? null : "Não foi possível listar as GPUs: " + gpuError;
+            _canvas.Note = gpuError == null ? null : L.T("Não foi possível listar as GPUs: ", "Could not list the GPUs: ") + gpuError;
             _canvas.SetDevices(_devices);
             FitToContent();
             _run.Enabled = true;
@@ -96,7 +96,7 @@ namespace Topimetro
             if (_cts != null) { _cts.Cancel(); _run.Enabled = false; return; }
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
-            _run.Text = "Cancelar";
+            _run.Text = L.T("Cancelar", "Cancel");
             _copy.Visible = false;
             foreach (var d in _devices) { d.Done = false; d.Error = null; }
             _canvas.SetDevices(_devices);
@@ -106,7 +106,7 @@ namespace Topimetro
             {
                 foreach (var d in _devices)
                 {
-                    _canvas.SetProgress(d, "preparando", double.NaN);
+                    _canvas.SetProgress(d, L.T("preparando", "preparing"), double.NaN);
                     await Task.Run(() => Runner.Run(d, (stage, v) => Post(() => _canvas.SetProgress(d, stage, v)), ct));
                     _canvas.SetProgress(null, null, double.NaN);
                 }
@@ -120,7 +120,7 @@ namespace Topimetro
             }
             if (_closing) { Close(); return; }
             _canvas.SetProgress(null, null, double.NaN);
-            _run.Text = "Medir";
+            _run.Text = L.T("Medir", "Measure");
             _run.Enabled = true;
             _copy.Visible = _devices.Any(d => d.Done);
         }
